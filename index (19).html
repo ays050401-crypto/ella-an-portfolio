@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ella An</title>
+<meta name="claude:search" content="An interactive personal portfolio site on a white background with a name centered on screen. A still row of photo cards sits beside the name; scrolling sends them through a looping 3D path that recedes into depth and sweeps back toward the viewer, and finally settles into two slowly drifting columns on either side. Clicking a photo opens a detailed project page.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300..700&family=Noto+Sans+KR:wght@300&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#111;--mute:#8a8a8a;--line:#ececec;--font:"Clear Pro Pan Euro","Clear Pro","Plus Jakarta Sans",system-ui,sans-serif;--display:var(--font);--kr:"Sandoll GothicNeo1","Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--font);overflow-x:clip}
+a{color:inherit}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+nav{position:fixed;inset:0 0 auto;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px clamp(16px,3vw,36px);font-size:14px}
+nav .links{display:flex;gap:22px}
+nav .links a{text-decoration:none;color:var(--mute)}
+nav .links a:hover{color:var(--ink)}
+nav .mark{font-weight:400;font-size:20px;letter-spacing:-.01em}
+.burger{width:44px;height:44px;margin-right:-8px;border:0;background:none;display:grid;place-content:center;gap:4px}
+.burger i{display:block;width:34px;height:2px;background:#8a8a8a;transition:transform .3s,opacity .3s}
+.burger[aria-expanded=true] i:nth-child(1){transform:translateY(6px) rotate(45deg)}
+.burger[aria-expanded=true] i:nth-child(2){opacity:0}
+.burger[aria-expanded=true] i:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
+#menu{position:fixed;top:72px;right:clamp(16px,3vw,36px);z-index:21;background:#fff;padding:18px 22px;display:none;flex-direction:column;gap:10px;min-width:180px;box-shadow:0 10px 40px -12px rgba(0,0,0,.18)}
+#menu.open{display:flex}
+#menu a,#menu button{text-decoration:none;color:var(--ink);font-size:16px;background:none;border:0;padding:4px 0;text-align:left;min-height:32px}
+@media(max-width:600px){nav .links{display:none}}
+</style>
+<nav>
+  <span class="mark">Ella An</span>
+  <div class="links"><a href="#work">Work</a><a href="#about">About</a><a href="#contact">Contact</a></div>
+  <button class="burger" id="burger" type="button" aria-label="메뉴" aria-expanded="false" aria-controls="menu"><i></i><i></i><i></i></button>
+</nav>
+<div id="menu"><a href="#work">Work</a><a href="#about">About</a><a href="#contact">Contact</a></div>
+
+<style>
+#stage{height:800vh;position:relative}
+.sticky{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;perspective:1100px;perspective-origin:50% 50%}
+#world{position:absolute;z-index:1;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}
+.card{position:absolute;background-color:#a6a6a6;left:0;top:0;border-radius:0;background-size:cover;background-position:center;will-change:transform;backface-visibility:hidden;cursor:pointer;display:grid;place-items:center;color:rgba(0,0,0,.28);font-size:12px;transition:filter .3s}
+.card.has{color:transparent}
+.card.wave{filter:url(#wave)}
+@media (prefers-reduced-motion:reduce){.card.wave{filter:none}}
+.card:hover{filter:brightness(1.04)}
+h1{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;z-index:5;pointer-events:none;font:600 clamp(46px,6.8vw,132px)/1 var(--display);letter-spacing:-.01em;white-space:nowrap;color:var(--ink)}
+.hint{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);font-size:12px;color:var(--mute);text-align:center;transition:opacity .4s}
+.hint i{display:block;width:1px;height:28px;margin:8px auto 0;background:linear-gradient(var(--ink),transparent);animation:drip 1.6s infinite}
+@keyframes drip{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+.edge{position:absolute;pointer-events:none;z-index:3;-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}
+.edge.t,.edge.b{left:0;right:0;height:13vh}
+.edge.t{height:calc(13vh + 60px)}
+.edge.l,.edge.r{top:0;bottom:0;width:2.4vw}
+.edge.t{top:0;background:linear-gradient(#fff 15%,rgba(255,255,255,0));-webkit-mask:linear-gradient(#000 35%,transparent);mask:linear-gradient(#000 35%,transparent)}
+.edge.b{bottom:0;background:linear-gradient(0deg,#fff 15%,rgba(255,255,255,0));-webkit-mask:linear-gradient(0deg,#000 35%,transparent);mask:linear-gradient(0deg,#000 35%,transparent)}
+.edge.l{left:0;background:linear-gradient(90deg,rgba(255,255,255,.85),rgba(255,255,255,0));-webkit-mask:linear-gradient(90deg,#000 30%,transparent);mask:linear-gradient(90deg,#000 30%,transparent)}
+.edge.r{right:0;background:linear-gradient(-90deg,rgba(255,255,255,.85),rgba(255,255,255,0));-webkit-mask:linear-gradient(-90deg,#000 30%,transparent);mask:linear-gradient(-90deg,#000 30%,transparent)}
+.steps{position:absolute;right:clamp(16px,3vw,36px);bottom:28px;display:flex;gap:6px}
+.steps b{width:18px;height:2px;background:var(--line);transition:background .3s}
+.steps b.on{background:var(--ink)}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <filter id="wave" x="-2%" y="-2%" width="104%" height="104%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.006 0.03" numOctaves="2" seed="4" x="-50" y="-700" width="2000" height="2000" result="n"/>
+    <feOffset in="n" dx="0" dy="0" result="m1">
+      <animate attributeName="dy" values="0;420;0" dur="22s" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1" repeatCount="indefinite"/>
+      <animate attributeName="dx" values="0;60;0" dur="15s" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1" repeatCount="indefinite"/>
+    </feOffset>
+    <feImage id="waveMask" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10' preserveAspectRatio='none'%3E%3ClinearGradient id='a' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='.3' stop-color='%23fff' stop-opacity='0'/%3E%3Cstop offset='1' stop-color='%23fff'/%3E%3C/linearGradient%3E%3Crect width='10' height='10' fill='url(%23a)'/%3E%3C/svg%3E" x="0" y="0" width="300" height="170" preserveAspectRatio="none" result="g"/>
+    <feComposite in="m1" in2="g" operator="in" result="nm"/>
+    <feFlood flood-color="rgb(128,128,128)" result="flat"/>
+    <feComposite in="nm" in2="flat" operator="over" result="map"/>
+    <feDisplacementMap in="SourceGraphic" in2="map" scale="16" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+</svg>
+<section id="stage" aria-label="Ella An">
+  <div class="sticky">
+    <div id="world"></div>
+    <div class="edge b"></div><div class="edge l"></div><div class="edge r"></div>
+    <h1>Portfolio</h1>
+    <div class="steps" aria-hidden="true"><b></b><b></b><b></b></div>
+  </div>
+</section>
+
+<style>
+section.text{padding:clamp(72px,10vw,140px) max(12px,2.8vw);display:grid;grid-template-columns:minmax(0,38fr) minmax(0,56fr);gap:24px}
+section.text>div{grid-column:2}
+#contact{min-height:calc(100vh - 120px);align-content:start}
+section.text h2{margin:0;width:var(--colw,22vw);text-align:right;font:400 clamp(28px,3.4vw,42px)/1.05 var(--display)}
+section.text p{margin:0 0 1em;max-width:62ch;font-size:15px;font-weight:350}
+.note{font-size:13px;color:var(--mute)}
+.ko{color:var(--mute);font-size:16px;font-family:var(--kr);font-weight:300;word-break:keep-all}
+@media(max-width:700px){section.text{grid-template-columns:minmax(0,1fr)}section.text>div{grid-column:1}section.text h2{width:auto;text-align:left}}
+footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:24px max(12px,2.8vw);font-size:13px;color:var(--mute)}
+</style>
+<section class="text" id="about">
+  <h2>About</h2>
+  <div>
+    <p>Hi, I’m Ella An, a designer based in London and Canada. I’m a thoughtful designer who creates empathetic and receptive designs that understand everyone.</p>
+    <p class="ko">안녕하세요, 런던과 캐나다를 기반으로 활동하는 디자이너 안예슬입니다. 저는 모든 사람을 이해하고 포용하는 디자인을 추구하는 다정한 디자이너입니다.</p>
+  </div>
+</section>
+<section class="text" id="contact">
+  <h2>Contact</h2>
+  <div>
+    <p><a href="mailto:ays050401@gmail.com">ays050401@gmail.com</a><br><a href="https://www.linkedin.com/in/ella-an/" target="_blank" rel="noopener">LinkedIn</a></p>
+  </div>
+</section>
+<footer><span>© 2026 Ella An</span><a href="#stage">맨 위로</a></footer>
+
+<style>
+#project{position:fixed;inset:0;z-index:40;background:#fff;overflow-y:auto;opacity:0;visibility:hidden;transition:opacity .45s,visibility 0s .45s}
+#project.open{opacity:1;visibility:visible;transition:opacity .45s}
+.pj-bar{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;padding:18px max(12px,2.8vw);background:#fff}
+.pj-bar button{border:0;background:none;padding:10px 0;min-height:44px;font-size:15px;color:var(--ink)}
+.pj-bar button:hover{color:var(--mute)}
+.pj-bar span{font-size:20px}
+.pj{padding:clamp(40px,8vw,110px) max(12px,2.8vw) clamp(72px,10vw,140px)}
+.pj h2{margin:0 0 clamp(40px,6vw,80px);font:600 clamp(44px,6.8vw,120px)/1 var(--display);letter-spacing:-.01em}
+.pj-info{display:grid;grid-template-columns:minmax(0,38fr) minmax(0,56fr);gap:24px;margin-bottom:clamp(48px,7vw,100px)}
+.pj-meta{margin:0;display:grid;gap:14px;align-content:start}
+.pj-meta dt{font-size:13px;color:var(--mute)}
+.pj-meta dd{margin:2px 0 0;font-size:15px}
+.pj-info p{margin:0;max-width:62ch;font-size:15px;font-weight:350}
+.pj-img{width:100%;aspect-ratio:3/2;background:#a6a6a6 center/cover no-repeat}
+.pj-sec{margin-top:clamp(64px,8vw,120px)}
+.pj h3{margin:0 0 clamp(32px,4.5vw,64px);font:500 clamp(36px,5.6vw,100px)/1 var(--display);letter-spacing:-.01em}
+.row{display:grid;gap:0;margin-bottom:clamp(20px,2.4vw,36px)}
+.row.gapL{margin-bottom:clamp(48px,7vw,110px)}
+.r-ref{grid-template-columns:minmax(0,33.8fr) minmax(0,23.4fr) minmax(0,42.8fr)}
+.r-p3{grid-template-columns:minmax(0,48.8fr) minmax(0,8.4fr) minmax(0,42.8fr)}
+.r-tr{grid-template-columns:minmax(0,42.2fr) minmax(0,6.6fr) minmax(0,51.2fr)}
+.r-il{grid-template-columns:minmax(0,51.2fr) minmax(0,6fr) minmax(0,42.8fr)}
+.r-st{grid-template-columns:minmax(0,46fr) minmax(0,8.4fr) minmax(0,45.6fr)}
+.row>.c1{grid-column:1}.row>.c3{grid-column:3}
+.r-4{grid-template-columns:repeat(4,minmax(0,1fr));column-gap:2.4%}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:4.2%}
+.stack{display:grid;gap:clamp(16px,2.2vw,30px)}
+.end{align-self:end}.mid{align-self:center}
+.ph{width:100%;aspect-ratio:16/9;background:#b6b6b6 center/cover no-repeat}
+.ph.ref{aspect-ratio:5/3}.ph.tall{aspect-ratio:4/7}.ph.wide{aspect-ratio:2.13/1}
+.tx h4{margin:0;font:400 18px/1.3 var(--font)}
+.tx .sub{margin:4px 0 18px;font-size:13px;color:var(--mute)}
+.tx p{margin:0 0 1em;font-size:15px;font-weight:350;line-height:1.5;max-width:62ch}
+.tx p:last-child{margin-bottom:0}
+.pj-head{display:grid;grid-template-columns:minmax(0,72.9fr) minmax(0,27.1fr);margin-bottom:clamp(64px,15vw,228px)}
+.pj-head h2{margin:0 0 clamp(28px,3.6vw,52px);font-weight:500}
+.pj-desc{max-width:71%}
+.pj-desc p{margin:0 0 1.5em;font-size:15px;font-weight:300;line-height:1.53;color:#6f6f6f}
+.pj-desc p:last-child{margin:0}
+.pj-meta2{margin:clamp(8px,1.6vw,23px) 0 0;display:grid;grid-template-columns:minmax(0,63.5fr) minmax(0,36.5fr);row-gap:clamp(36px,5.2vw,76px);column-gap:12px;align-content:start}
+.pj-meta2 dt{font-size:13px;color:var(--mute)}
+.pj-meta2 dd{margin:10px 0 0;font-size:15px;font-weight:300;line-height:1.4}
+.pj h3{font-weight:500}
+.tx h4{font-weight:500}
+.tx .sub{font-weight:300}
+.tx p{font-weight:300}
+.tx-n p{max-width:545px}
+.r-il2{grid-template-columns:minmax(0,51.2fr) minmax(0,7.5fr) minmax(0,41.3fr)}
+.r-8{grid-template-columns:repeat(4,minmax(0,1fr));column-gap:2.4%;row-gap:clamp(20px,3.6vw,52px)}
+.r-td{grid-template-columns:minmax(0,51.2fr) minmax(0,48.8fr)}
+.row>.c2{grid-column:2}
+@media(max-width:700px){.pj-head{grid-template-columns:minmax(0,1fr)}.pj-desc{max-width:none}.pj-meta2{margin-top:32px}.r-8{grid-template-columns:repeat(2,minmax(0,1fr))}.row>.c2{grid-column:1}}
+.rv{opacity:0;transform:translateY(48px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform 1.1s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0s)}
+.rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none}}
+.pj-next{display:flex;justify-content:space-between;align-items:center;margin-top:clamp(56px,8vw,110px);font-size:15px}
+.pj-next button{border:0;background:none;padding:10px 0;min-height:44px;font:inherit;color:var(--ink)}
+@media(max-width:700px){.pj-info,.row:not(.r-4){grid-template-columns:minmax(0,1fr);row-gap:20px}.row>.c3{grid-column:1}.r-4{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:12px}}
+</style>
+<div id="project" role="dialog" aria-modal="true" aria-labelledby="pj-title" tabindex="-1">
+  <div class="pj-bar"><button type="button" class="pj-close">← Back</button><span>Ella An</span></div>
+  <article class="pj">
+    <header class="pj-head">
+      <div class="pj-l"><h2 id="pj-title">Atelier I</h2><div class="pj-desc"><p>Growing Through Conversation is a participatory installation where a group raises one shared character together, using only the words they send it. Players scan a QR code and join on their phones. Each player gets a role in the character&#x27;s life, such as Mom, Dad, Teacher or Stranger, and a situation to respond to. Every message turns into a glowing capsule that flies from the phone onto a big shared screen and into the character.</p><p>Feeling words are colored and play their own sounds. Kind words make the character grow and smile, and harsh words make it shiver, shrink or turn grumpy. The character grows from baby to child, teen and adult. At the end, all the words it heard in its life decide who it becomes: a company executive or a street thug. The project asks how the everyday words we say to others shape who they become.</p></div></div>
+      <dl class="pj-meta2">
+        <div><dt>Year</dt><dd>2026</dd></div>
+        <div><dt>Project Duration</dt><dd>4 months</dd></div>
+        <div><dt>Scope of Work</dt><dd>UX / UI<br>App Design</dd></div>
+        <div><dt>Tools</dt><dd>p5 js<br>Claude<br>Illustrator<br>Photoshop</dd></div>
+      </dl>
+    </header>
+    <div class="pj-img" data-f="pj1-hero.jpg"></div>
+
+    <section class="pj-sec">
+      <h3>Research</h3>
+      <div class="row r-ref"><div class="c1 ph ref" data-f="pj1-ref1.jpg"></div><div class="c3 tx"><h4>1. Ninety Fortyfive Typographic Expressions</h4><div class="sub">Visual Reference</div><p>This is my visual reference. I got the game like app design from this reference. I liked the pixelated design and the color combination.</p></div></div>
+      <div class="row r-ref"><div class="c1 ph ref" data-f="pj1-ref2.jpg"></div><div class="c3 tx"><h4>2. Smartphone Orchestra</h4><div class="sub">Concept Reference</div><p>This is my concept reference. I got the idea of phone as an instrument from here. This concept made me want to make the app system that everyone participate all together to make a single result.</p></div></div>
+      <div class="row r-ref"><div class="c1 ph ref" data-f="pj1-ref3.jpg"></div><div class="c3 tx"><h4>3. Theremin</h4><div class="sub">Technical Reference</div><p>This is my technical reference. This strengthened my instrument idea deeper and I wanted to develop further.</p></div></div>
+    </section>
+
+    <section class="pj-sec">
+      <h3>Playtest 1</h3>
+      <div class="row r-p3 gapL"><div class="c1 trio"><div class="ph tall" data-f="pj1-p1t1.jpg"></div><div class="ph tall" data-f="pj1-p1t2.jpg"></div><div class="ph tall" data-f="pj1-p1t3.jpg"></div></div><div class="c3 tx end"><p>My first idea was the camera detect the mouth movement and depend on the mouth movement, the things we said are kept inside the capsule with the music. After that, the capsules can be collected into one and the conversation music will play.</p></div></div>
+      <div class="row r-tr gapL"><div class="c1 tx end tx-n"><p>This is my development process. I made a phone casing that can amplify the music. I got the idea from gramophone. However, as I develop further, I decided to not use this idea.</p></div><div class="c3 ph" data-f="pj1-p1right.jpg"></div></div>
+      <div class="row r-4 gapL"><div class="ph" data-f="pj1-p1r1.jpg"></div><div class="ph" data-f="pj1-p1r2.jpg"></div><div class="ph" data-f="pj1-p1r3.jpg"></div><div class="ph" data-f="pj1-p1r4.jpg"></div></div>
+      <div class="row r-il2"><div class="c1 ph" data-f="pj1-p1left.jpg"></div><div class="c3 tx end"><p>This is the app development after the feedback. The previous version was too laggy to convey more than 4 people. So after the discussion with the professor, I decided to use the laptop for the main screen and use the phone to talk. I developed my idea to people speak to the phone and is kept inside the capsule. The capsule will be sent to the character in the laptop. It listens to the capsules and grows up depend on the bad or good words the user say.</p></div></div>
+    </section>
+
+    <section class="pj-sec">
+      <h3>Playtest 2</h3>
+      <div class="row gapL"><div class="ph wide" data-f="pj1-p2wide.jpg"></div></div>
+      <div class="row r-p3 gapL"><div class="c1 trio"><div class="ph tall" data-f="pj1-p2t1.jpg"></div><div class="ph tall" data-f="pj1-p2t2.jpg"></div><div class="ph tall" data-f="pj1-p2t3.jpg"></div></div><div class="c3 tx end"><p>In playtest 1, I got the feedback that people do not know what to say to the character.</p><p>So, I gave every users the role and depend on the role they are given, they will get the questions to answer.</p></div></div>
+      <div class="row r-tr gapL"><div class="c1 tx end tx-n"><p>Users could understand about the app more easily and enjoy the app. I liked how people can enjoy the app at the same time and blend together with one goal.</p></div><div class="c3 ph" data-f="pj1-p2right.jpg"></div></div>
+      <div class="row r-8 gapL"><div class="ph" data-f="pj1-g1.jpg"></div><div class="ph" data-f="pj1-g2.jpg"></div><div class="ph" data-f="pj1-g3.jpg"></div><div class="ph" data-f="pj1-g4.jpg"></div><div class="ph" data-f="pj1-g5.jpg"></div><div class="ph" data-f="pj1-g6.jpg"></div><div class="ph" data-f="pj1-g7.jpg"></div><div class="ph" data-f="pj1-g8.jpg"></div></div>
+      <div class="row r-td"><div class="c2 tx"><p>There are two versions of the endings. One is happy and one is bad ending. The app counts how many good words and bad words the users said. Depend on the words count, the ending changes.</p></div></div>
+    </section>
+    <div class="pj-next"><button type="button" class="pj-close">← Back to portfolio</button><span>Ella An</span></div>
+  </article>
+</div>
+
+<script>
+{
+const N = 16;
+const world = document.getElementById('world');
+const steps = [...document.querySelectorAll('.steps b')];
+const stage = document.getElementById('stage');
+const h1 = document.querySelector('h1');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const tones = Array.from({length: N}, (_, i) => {
+  const l = 90 - (i * 5) % 18;
+  return `linear-gradient(135deg,hsl(0 0% ${l}%),hsl(0 0% ${l - 9}%))`;
+});
+const aspect = Array(N).fill(3 / 2);
+const cards = tones.map((c, i) => {
+  const el = document.createElement('div');
+  el.className = 'card';
+  el.tabIndex = 0;
+  el.setAttribute('role', 'button');
+  el.setAttribute('aria-label', 'Atelier I 보기');
+  world.appendChild(el);
+  return el;
+});
+
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const ease = t => t < .5 ? 4 * t * t * t : 1 - ((-2 * t + 2) ** 3) / 2;
+const smooth = t => t * t * (3 - 2 * t);
+
+let RS = .68, gapO = 0, gapD = 1, lastVis = N - 1, W, H, cw, step, nameHalf, path, rowLen, L, s0, hgt = [], col = [];
+const M = 1200, K = 2.4;
+
+// Catmull-Rom through 3D points
+function spline(P, per) {
+  const out = [];
+  for (let i = 0; i < P.length - 1; i++) {
+    const p0 = P[Math.max(i - 1, 0)], p1 = P[i], p2 = P[i + 1], p3 = P[Math.min(i + 2, P.length - 1)];
+    for (let k = 0; k < per; k++) {
+      const t = k / per, t2 = t * t, t3 = t2 * t;
+      out.push([0, 1, 2].map(d => .5 * ((2 * p1[d]) + (-p0[d] + p2[d]) * t + (2 * p0[d] - 5 * p1[d] + 4 * p2[d] - p3[d]) * t2 + (-p0[d] + 3 * p1[d] - 3 * p2[d] + p3[d]) * t3)));
+    }
+  }
+  out.push(P[P.length - 1]);
+  return out;
+}
+
+function resample(pts) {
+  const d = [0];
+  for (let i = 1; i < pts.length; i++) {
+    const a = pts[i], b = pts[i - 1];
+    d.push(d[i - 1] + Math.hypot(a[0] - b[0], a[1] - b[1], (a[2] - b[2]) * .55));
+  }
+  const len = d[d.length - 1], out = [];
+  let j = 0;
+  for (let k = 0; k < M; k++) {
+    const t = len * k / (M - 1);
+    while (j < d.length - 2 && d[j + 1] < t) j++;
+    const f = (t - d[j]) / ((d[j + 1] - d[j]) || 1);
+    out.push([0, 1, 2].map(n => lerp(pts[j][n], pts[j + 1][n], f)));
+  }
+  return {pts: out, len, d};
+}
+
+// center the title by its letters, not its line box (fonts sit low in their box)
+function centerTitle() {
+  const cs = getComputedStyle(h1), fs = parseFloat(cs.fontSize);
+  const c = document.createElement('canvas').getContext('2d');
+  c.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+  const m = c.measureText(h1.textContent);
+  if (!m.fontBoundingBoxAscent) return;
+  const lh = parseFloat(cs.lineHeight) || fs;
+  const base = (lh - (m.fontBoundingBoxAscent + m.fontBoundingBoxDescent)) / 2 + m.fontBoundingBoxAscent;
+  const ink = base - (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2;
+  h1.style.transform = `translate(-50%, calc(-50% + ${(lh / 2 - ink).toFixed(1)}px))`;
+}
+
+function build() {
+  centerTitle();
+  W = document.documentElement.clientWidth || innerWidth; H = innerHeight;
+  cw = clamp(W * (W < 700 ? .3 : .15), 120, 250);
+  // row sizes from the mockup: even boxes, a clear gap around the title
+  const rowW = W * (W < 700 ? .24 : .128);
+  RS = rowW / cw;
+  step = rowW + Math.max(12, W * .0156);
+  const G2 = h1.offsetWidth / 2 + Math.max(24, W * .035);
+  gapO = G2 + rowW / 2 - step / 2;
+  gapD = step * .2;
+
+  // row runs in "u" space (no gap); gmap() opens the gap around the title on screen
+  const n = Math.max(1, Math.ceil((W / 2 + rowW * .2 - gapO) / step));
+  const AxU = -n * step, Ax = AxU - gapO;
+  const farX = AxU + step * (N + 1);
+  const row = [];
+  for (let i = 0; i <= 80; i++) row.push([lerp(farX, AxU, i / 80), 0, 0]);
+  rowLen = farX - AxU;
+
+  // red-pen loop: up & over into depth, out to the upper right far away,
+  // then sweep diagonally back toward the camera and drop off the bottom-left
+  const loop = spline([
+    [Ax, 0, 0],
+    [Ax - W * .08, -H * .3, -80],
+    [-W * .32, -H * .85, -300],
+    [W * .2, -H * 1, -750],
+    [W * .9, -H * .45, -600],
+    [W * .95, H * .18, -400],
+    [W * .28, H * .16, -380],
+    [-W * .06, H * .2, -260],
+    [-W * .3, H * .36, -60],
+    [-W * .4, H * 1.25, 60]
+  ], 60);
+  path = resample(row.concat(loop));
+  L = path.len;
+  // starting arc position of each card: card 0 sits closest to the loop start
+  s0 = Array.from({length: N}, (_, i) => rowLen - (i + .5) * step);
+  // only the cards you can see in the row take part in the flight; nothing new comes in from the right
+  lastVis = 0;
+  for (let i = 0; i < N; i++) if (gmap(AxU + (i + .5) * step) - rowW / 2 < W / 2) lastVis = i;
+  layoutCols();
+}
+
+function layoutCols() {
+  hgt = aspect.map(a => cw / clamp(a, .7, 2.2));
+  const gap = Math.max(cw * .16, 18);
+  col = [];
+  for (const side of [0, 1]) {
+    const ids = [...Array(N).keys()].filter(i => i % 2 === side);
+    let y = 0;
+    const ys = ids.map(i => { const v = y + hgt[i] / 2; y += hgt[i] + gap; return v; });
+    const span = Math.max(y, H + 2 * cw * 1.5);
+    ids.forEach((i, k) => col[i] = {y: ys[k] - span / 2, span, side});
+  }
+  el_w.length = 0; el_h.length = 0;
+}
+
+function gmap(u) {
+  const a = Math.abs(u);
+  return a >= gapD ? u + Math.sign(u) * gapO : u * (gapD + gapO) / gapD;
+}
+
+function at(s) {
+  const len = clamp(s, 0, L);
+  const f = (len / L) * (M - 1), i = Math.floor(f), t = f - i;
+  const a = path.pts[i], b = path.pts[Math.min(i + 1, M - 1)];
+  return [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
+}
+
+const el_w = [], el_h = [];
+let lastColW = 0, waveW = 0;
+const waveMask = document.getElementById('waveMask');
+let pS = 0, mx = 0, my = 0, mxS = 0, myS = 0;
+
+function frame() {
+  const r = stage.getBoundingClientRect();
+  const p = clamp(-r.top / (stage.offsetHeight - H));
+  pS += (p - pS) * (reduce ? 1 : .075);
+  mxS += (mx - mxS) * .05; myS += (my - myS) * .05;
+
+  // phase 2: everything is still until you scroll; scrolling feeds the row into the 3D loop
+  const p2 = clamp((pS - .03) / .6);
+  const travel = p2 * (rowLen + (L - rowLen) / K - s0[lastVis] + cw);
+  // phase 3: cards come back up from below into two columns
+  const p3 = clamp((pS - .58) / .3);
+
+  // camera drifts forward and turns slightly while the gallery flows
+  const cam = Math.sin(p2 * Math.PI) * (1 - p3);
+  world.style.transform = `translateZ(${(cam * 140).toFixed(1)}px) rotateX(${(cam * 6 - myS * 6 * (1 - p3)).toFixed(2)}deg) rotateY(${(-cam * 10 + mxS * 8 * (1 - p3)).toFixed(2)}deg)`;
+
+  const top = 70, bot = 24, cgap = Math.max(14, H * .026);
+  let colW = W < 700 ? W * .28 : Math.min(W * .22, (H - top - bot - 3 * cgap) / 4 * 16 / 9);
+  const colH = colW * 9 / 16;
+  colW *= .92;
+  const colX = W / 2 - Math.max(12, W * .028) - colW / 2;
+  if (colW !== lastColW) { lastColW = colW; document.documentElement.style.setProperty('--colw', colW.toFixed(1) + 'px'); }
+  const col0 = -(4 * colH + 3 * cgap) / 2 + colH / 2 + (top - bot) / 2 + Math.max(24, H * .035);
+
+  for (let i = 0; i < N; i++) {
+    const raw = s0[i] + travel;
+    // spread cards out once they leave the row, so the flight isn't crowded
+    const s = raw > rowLen ? rowLen + (raw - rowLen) * K : raw;
+    let [x, y, z] = at(s);
+    let rowFade = 1;
+    if (s < rowLen) { rowFade = smooth(clamp((Math.abs(x) - gapD) / (step * .3))); x = gmap(x); }
+    // how far into the loop (0 on the straight row)
+    const fly = smooth(clamp((s - rowLen) / (cw * 2.2)));
+    const ph = s / step + i * 1.7;
+    let rx = Math.cos(ph * .9) * 18 * fly;
+    let ry = Math.sin(ph * .7) * 32 * fly;
+    let rz = Math.sin(ph * .5 + i) * 12 * fly;
+
+    // depth contrast: far away fades into the white
+    let sc = lerp(RS, 1.15, fly);
+    let op = clamp(1 + z / 3200, .5, 1);
+    const extra = i > lastVis;
+    if (extra) { [x, y, z] = at(L); op = 0; }
+    // sketch 1: keep the name clear while cards sit on the row
+    op *= rowFade;
+
+    const q = ease(clamp((p3 - i / N * .55) / .45));
+    if (q > 0) {
+      const left = i % 2 === 0, k = Math.floor(i / 2);
+      // four per side fill the screen; the rest wait just below it
+      const cy = k < 4 ? col0 + k * (colH + cgap) : H / 2 + colH + (k - 4) * (colH + cgap);
+      // arc up from below (the red arrow coming back up)
+      x = lerp(x, left ? -colX : colX, q);
+      y = lerp(y, cy, q) + Math.sin(q * Math.PI) * -H * .08;
+      z = lerp(z, 0, q) + Math.sin(q * Math.PI) * -400;
+      rx = lerp(rx, 0, q) + Math.sin(q * Math.PI) * 25 * (left ? 1 : -1);
+      ry = lerp(ry, 0, q) + Math.sin(q * Math.PI) * 30 * (left ? 1 : -1);
+      rz = lerp(rz, 0, q);
+      op = extra ? q : lerp(op, 1, q);
+      sc = lerp(sc, 1, q);
+    }
+    const w = lerp(cw, colW, q), h = lerp(hgt[i], colH, q);
+    if (el_w[i] !== w || el_h[i] !== h) {
+      el_w[i] = w; el_h[i] = h;
+      const st = cards[i].style;
+      st.width = w + 'px'; st.height = h + 'px'; st.marginLeft = -w / 2 + 'px'; st.marginTop = -h / 2 + 'px';
+    }
+    const el = cards[i];
+    // bottom row of the final layout gets a slow ripple near the blurred edge
+    const wv = q > .97 && Math.floor(i / 2) === 3;
+    if (wv !== !!el._wave) { el._wave = wv; el.classList.toggle('wave', wv); }
+    if (wv && waveW !== w) { waveW = w; waveMask.setAttribute('width', w); waveMask.setAttribute('height', h); }
+    el.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,${z.toFixed(1)}px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) rotateZ(${rz.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
+    el.style.opacity = op.toFixed(3);
+  }
+
+  const st = pS < .05 ? 0 : pS < .62 ? 1 : 2;
+  steps.forEach((b, i) => b.classList.toggle('on', i === st));
+  requestAnimationFrame(frame);
+}
+
+addEventListener('pointermove', e => { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; });
+addEventListener('resize', build);
+
+// nav: smooth scroll to sections (Work = the photo columns at the end of the intro)
+function goTo(name) {
+  let y;
+  if (name === 'work') y = stage.offsetTop + (stage.offsetHeight - innerHeight) * .9;
+  else if (name === 'stage') y = 0;
+  else if (name.startsWith('project')) { openProject(); return; }
+  else { const el = document.getElementById(name); if (!el) return; y = el.getBoundingClientRect().top + scrollY - 40; }
+  scrollTo({top: y, behavior: reduce ? 'auto' : 'smooth'});
+}
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[href^="#"]');
+  if (!a) return;
+  e.preventDefault();
+  goTo(a.getAttribute('href').slice(1));
+});
+const burger = document.getElementById('burger'), menu = document.getElementById('menu');
+const setMenu = on => { menu.classList.toggle('open', on); burger.setAttribute('aria-expanded', on); };
+burger.addEventListener('click', () => setMenu(!menu.classList.contains('open')));
+menu.addEventListener('click', e => { if (e.target.closest('a,button')) setMenu(false); });
+
+
+// project page: any photo opens Project 1 (more projects later)
+const project = document.getElementById('project');
+let fromClick = false, backY = 0;
+function showProject(on) {
+  if (on === project.classList.contains('open')) return;
+  if (on) { backY = scrollY; project.scrollTop = 0; if (typeof armReveal === 'function') armReveal(); }
+  project.classList.toggle('open', on);
+  document.documentElement.style.overflow = on ? 'hidden' : '';
+  if (on) project.focus({preventScroll: true});
+}
+function openProject() { fromClick = true; location.hash = 'project-1'; }
+function closeProject() {
+  if (fromClick) { fromClick = false; history.back(); }
+  else { location.hash = ''; }
+}
+const route = () => showProject(location.hash === '#project-1');
+addEventListener('hashchange', route);
+cards.forEach(c => {
+  c.addEventListener('click', openProject);
+  c.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openProject(); } });
+});
+project.querySelectorAll('.pj-close').forEach(b => b.addEventListener('click', closeProject));
+addEventListener('keydown', e => { if (e.key === 'Escape' && project.classList.contains('open')) closeProject(); });
+
+// photos from the Figma file (Photos 1–16)
+const SLOT = [1, 2, 3, 4, 5, 6, 7, 8, 1, 3, 7, 5, 4, 2, 6, 8];
+const IMG = f => `${f}`;
+const PH = n => IMG(`photo${n}.jpg`);
+SLOT.forEach((n, i) => { cards[i].style.backgroundImage = `url("${PH(n)}")`; cards[i].classList.add('has'); aspect[i] = 900 / 602; });
+// photos and text in the project page rise in one after another as you scroll
+const rvEls = [...project.querySelectorAll('.pj-img, .ph, .tx, .pj h3, .pj-head')];
+rvEls.forEach(el => {
+  el.classList.add('rv');
+  const sib = [...el.parentElement.children].filter(c => c.matches('.ph, .tx, .pj-img'));
+  const k = Math.max(0, sib.indexOf(el));
+  el.style.setProperty('--d', (k * 0.14).toFixed(2) + 's');
+});
+const rvIO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); rvIO.unobserve(e.target); } }), {root: project, threshold: 0.06, rootMargin: '0px 0px -4% 0px'});
+function armReveal() { rvEls.forEach(el => { el.classList.remove('in'); rvIO.observe(el); }); }
+project.querySelectorAll('[data-f]').forEach(el => { el.style.backgroundImage = `url("${IMG(el.dataset.f)}")`; });
+route();
+
+build();
+requestAnimationFrame(frame);
+if (document.fonts) document.fonts.ready.then(build);
+}
+</script>
+</body>
+</html>
